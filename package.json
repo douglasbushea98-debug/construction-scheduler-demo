@@ -1,0 +1,14 @@
+{
+  "name": "construction-scheduler-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ironridge Builders - Job Scheduler & P.E.A.K. Assistant (portfolio demo)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ironridge Builders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    // Set theme before CSS loads to avoid flash-of-light in dark mode
+    (function () {
+      try {
+        var t = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ── Splash ────────────────────────────────────────────────────── -->
+<div id="splash">
+  <div class="splash-logo-wrap">
+    <!-- Inline SVG wordmark replacing the real logo -->
+    <svg class="splash-logo-img" viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg" style="width:50vw;max-width:550px;min-width:280px;height:auto;">
+      <!-- Mountain ridge mark -->
+      <polygon points="40,85 65,30 80,55 100,15 120,55 135,30 160,85" fill="none" stroke="#d4b968" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Company name -->
+      <text x="175" y="58" font-family="'Playfair Display',Georgia,serif" font-size="38" font-weight="700" fill="#d4b968" letter-spacing="2">IRONRIDGE</text>
+      <text x="175" y="88" font-family="'Inter',sans-serif" font-size="16" font-weight="600" fill="rgba(212,185,104,0.7)" letter-spacing="6">BUILDERS</text>
+    </svg>
+  </div>
+
+  <!-- Step 1: Enter button -->
+  <button class="splash-enter" id="splash-enter-btn" onclick="showPasswordStep()" style="margin-top:32px;"><span>Enter</span></button>
+
+  <!-- Step 2: Login (hidden until Enter is clicked) -->
+  <div class="splash-pass-wrap" id="splash-pass-wrap" style="display:none;margin-top:32px;">
+    <input
+      class="splash-pass-input"
+      id="splash-user-input"
+      type="text"
+      placeholder="Username"
+      value="demo"
+      onkeydown="if(event.key==='Enter') document.getElementById('splash-pass-input').focus()"
+      autocomplete="username"
+    />
+    <input
+      class="splash-pass-input"
+      id="splash-pass-input"
+      type="password"
+      placeholder="Password"
+      value="demo"
+      onkeydown="if(event.key==='Enter') submitPassword()"
+      autocomplete="current-password"
+      style="margin-top:8px;"
+    />
+    <div style="font-size:0.72rem;color:rgba(212,185,104,0.5);letter-spacing:0.04em;margin-top:2px;">Hint: demo / demo</div>
+    <button class="splash-enter" onclick="submitPassword()" style="margin-top:8px;padding:11px 44px;opacity:1;transform:none;animation:none;"><span>Log In</span></button>
+    <div class="splash-pass-err" id="splash-pass-err">Invalid username or password</div>
+  </div>
+
+  <div style="position:absolute;bottom:24px;font-size:0.72rem;color:rgba(212,185,104,0.45);letter-spacing:0.06em;text-align:center;">
+    Portfolio demo. All names and data are fictional.
+  </div>
+</div>
+
+<!-- ── Header ────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-logo">
+    <!-- Inline SVG monogram replacing the real logo -->
+    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="height:40px;width:40px;">
+      <rect width="48" height="48" rx="8" fill="#0d3b2e"/>
+      <polygon points="14,34 20,16 24,24 28,12 32,24 36,16 42,34" fill="none" stroke="#d4b968" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="24" y="43" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="700" fill="#d4b968">IB</text>
+    </svg>
+    <div class="header-logo-text">
+      <span class="co-name">Ironridge</span>
+      <span class="co-sub">Builders</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="sync-pill disconnected" id="sync-pill" onclick="showTab('settings')">
+      <span class="sync-dot"></span>
+      <span id="sync-label">Not connected</span>
+    </button>
+    <button class="bell-btn" id="bell-btn" onclick="toggleNotifDropdown()" title="Notifications">
+      🔔
+      <span class="bell-badge" id="bell-badge" style="display:none;"></span>
+    </button>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+      <span class="theme-icon-sun">&#9728;</span>
+      <span class="theme-icon-moon">&#9790;</span>
+    </button>
+    <button class="account-icon" onclick="showTab('settings')" id="account-btn" title="Account"></button>
+  </div>
+</header>
+
+<!-- ── Notification Dropdown ──────────────────────────────────── -->
+<div class="notif-dropdown" id="notif-dropdown">
+  <div class="notif-header">
+    <span>Notifications</span>
+    <button class="btn btn-ghost btn-sm" onclick="clearAllNotifications()" style="font-size:0.75rem;padding:3px 8px;">Clear all</button>
+  </div>
+  <div class="notif-list" id="notif-list">
+    <div class="notif-empty">No notifications</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ── Setup banner (disabled in demo) ─────────────────── -->
+  <div class="setup-banner" id="setup-banner" style="display:none;">
+    <p><strong>Calendar sync disabled</strong> — Calendar sync is not available in this demo.</p>
+  </div>
+
+  <!-- ── Tabs ────────────────────────────────────────────────────── -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-assistant" onclick="showTab('assistant')">Assistant</button>
+    <button class="tab-btn"        id="tab-dashboard" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="tab-btn"        id="tab-jobs"     onclick="showTab('jobs')">Schedule</button>
+    <div class="tab-finance-wrap">
+      <button class="tab-btn" id="tab-finance" onclick="toggleFinanceDropdown(event)">
+        Finance <span class="tab-caret">&#9662;</span>
+      </button>
+      <div class="finance-dropdown" id="finance-dropdown">
+        <div class="finance-dropdown-item" id="fin-item-statements"   onclick="showTab('statements')">Statements &amp; Invoices</div>
+        <div class="finance-dropdown-item" id="fin-item-changeorders" onclick="showTab('changeorders')">Change Orders</div>
+        <div class="finance-dropdown-item" id="fin-item-quotes"        onclick="showTab('quotes')">Quotes</div>
+        <div class="finance-dropdown-item" id="fin-item-expenses"      onclick="showTab('expenses')">Expenses</div>
+      </div>
+    </div>
+    <button class="tab-btn"        id="tab-directory" onclick="showTab('directory')">Directory</button>
+    <button class="tab-btn"        id="tab-add"       onclick="showTab('add')" style="display:none;">+ Add Job</button>
+  </div>
+
+  <div class="main-layout">
+  <div class="main-content">
+
+  <!-- ── JOBS TAB ─────────────────────────────────────────────────── -->
+  <div class="tab-panel" id="panel-jobs">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;gap:6px;flex:0 0 auto;">
+        <button class="btn btn-primary btn-sm" onclick="showTab('add')">+ Add Job</button>
+        <button class="btn btn-ghost btn-sm" onclick="openTaskModal()">+ Add Task</button>
+      </div>
+      <div class="cal-toggle" style="margin:0;flex:1;justify-content:center;">
+        <button class="cal-toggle-btn active" id="ov-show-all"       onclick="setOverviewFilter('all')">All</button>
+        <button class="cal-toggle-btn"        id="ov-show-jobs"      onclick="setOverviewFilter('jobs')">Jobs</button>
+        <button class="cal-toggle-btn"        id="ov-show-tasks"     onclick="setOverviewFilter('tasks')">Tasks</button>
+        <button class="cal-toggle-btn"        id="ov-show-completed" onclick="setOverviewFilter('completed')">Completed</button>
+        <button class="cal-toggle-btn"        id="ov-show-projects"  onclick="setOverviewFilter('projects')">Projects</button>
+        <button class="cal-toggle-btn"        id="ov-show-overdue"   onclick="setOverviewFilter('overdue')">Overdue</button>
+      </div>
+      <div style="display:flex;gap:6px;flex:0 0 auto;visibility:hidden;" aria-hidden="true">
+        <button class="btn btn-primary btn-sm">+ Add Job</button>
+        <button class="btn btn-ghost btn-sm">+ Add Task</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search" placeholder="Search jobs, tasks, clients..." oninput="renderOverview()" />
+      <select id="filter-status" onchange="renderOverview()">
+        <option value="all">All</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="today">Today</option>
+        <option value="past">Past</option>
+      </select>
+    </div>
+    <div id="job-list-card" class="card" style="padding:12px 16px;margin-bottom:0;">
+      <div id="job-list"></div>
+    </div>
+  </div>
+
+  <!-- ── DIRECTORY TAB (clients, subs, projects) ─────────────────── -->
+  <div class="tab-panel" id="panel-directory">
+    <div class="dir-head">
+      <div class="dir-switch">
+        <button class="dir-btn active" id="dir-btn-clients"  onclick="showDirectory('clients')">Clients</button>
+        <button class="dir-btn"        id="dir-btn-subs"     onclick="showDirectory('subs')">Subs</button>
+        <button class="dir-btn"        id="dir-btn-projects" onclick="showDirectory('projects')">Projects</button>
+      </div>
+      <button class="btn btn-primary btn-sm" id="dir-add" onclick="dirAdd()">+ Add Client</button>
+    </div>
+    <div class="dir-section active" id="dir-clients">
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="log-search" placeholder="Search clients..." oninput="renderLog()" />
+        <select id="log-sort" onchange="renderLog()">
+          <option value="jobs-desc">Most Jobs</option>
+          <option value="jobs-asc">Fewest Jobs</option>
+          <option value="alpha">A&#8211;Z</option>
+          <option value="recent">Most Recent</option>
+        </select>
+      </div>
+      <div id="client-log-list"></div>
+    </div>
+    </div>
+    <div class="dir-section" id="dir-subs">
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="sub-search" placeholder="Search subs..." oninput="renderSubs()" />
+        <select id="sub-sort" onchange="renderSubs()">
+          <option value="alpha">A&#8211;Z</option>
+          <option value="trade">By Trade</option>
+          <option value="jobs-desc">Most Jobs</option>
+        </select>
+      </div>
+      <div id="sub-list"></div>
+    </div>
+
+    <!-- Ranked Recommendations -->
+    <div id="sub-ranking-section" style="display:none;">
+      <div style="text-align:center;margin:20px 0 12px;">
+        <h2 style="margin:0 0 8px;padding:0;border:none;">Sub Recommendations</h2>
+        <select id="rank-job-select" onchange="renderSubRanking()" style="font-size:0.85rem;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);">
+          <option value="">— All Jobs —</option>
+        </select>
+      </div>
+      <div class="card" id="sub-ranking-card">
+        <p style="color:var(--muted);font-size:0.83rem;margin-bottom:14px;">Ranked by completed jobs, accepted quotes, and overall quote activity.</p>
+        <div id="sub-ranking-list"></div>
+      </div>
+    </div>
+    </div>
+    <div class="dir-section" id="dir-projects">
+    <div class="filter-bar" style="margin-bottom:12px;">
+      <input type="text" id="project-search" placeholder="Search projects..." oninput="renderProjects()" />
+      <select id="project-status-filter" onchange="renderProjects()">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="on-hold">On Hold</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div id="project-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Client Modal ────────────────────────────────────────────── -->
+  <div class="modal-bg" id="client-modal">
+    <div class="modal">
+      <h2 id="client-form-title">Add New Client</h2>
+      <div class="sub">Save client info so you can quickly pick them when creating jobs.</div>
+      <form id="client-form" onsubmit="saveClient(event)">
+        <input type="hidden" id="c-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Contact Name *</label>
+            <input type="text" id="c-name" placeholder="e.g. John Smith" required />
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <input type="text" id="c-company" placeholder="e.g. Smith Homes LLC" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="c-phone" placeholder="(555) 555-0100" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="c-email" placeholder="john@example.com" />
+          </div>
+          <div class="form-group full">
+            <label>Address</label>
+            <input type="text" id="c-address" placeholder="e.g. 123 Main St, Miami, FL" />
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <input type="text" id="c-notes" placeholder="e.g. Prefers morning schedule, repeat customer" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeClientModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="client-submit-btn">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ── Project Modal ─────────────────────────────────────────────── -->
+  <div class="modal-bg" id="project-modal">
+    <div class="modal" style="max-width:500px;">
+      <h2 id="project-form-title">New Project</h2>
+      <div class="sub">Group related jobs under a project for easier tracking.</div>
+      <form id="project-form" onsubmit="saveProject(event)">
+        <input type="hidden" id="p-edit-id" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Project Name *</label>
+            <input type="text" id="p-name" placeholder="e.g. Smith Residence Full Renovation" required />
+          </div>
+          <div class="form-group">
+            <label>Client</label>
+            <select id="p-client" onchange="onProjectClientChange()">
+              <option value="">— Select Client —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="p-status">
+              <option value="active">Active</option>
+              <option value="on-hold">On Hold</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Project Type</label>
+            <input type="text" id="p-type" list="project-type-list" placeholder="e.g. Kitchen Remodel" oninput="onProjectTypeInput()" autocomplete="off" />
+            <datalist id="project-type-list">
+              <option value="Kitchen Remodel"/>
+              <option value="Bathroom Remodel"/>
+              <option value="Full Renovation"/>
+              <option value="Addition"/>
+              <option value="New Construction"/>
+              <option value="Commercial"/>
+              <option value="Roofing"/>
+              <option value="Flooring"/>
+              <option value="Painting"/>
+              <option value="Landscaping"/>
+              <option value="Drywall"/>
+              <option value="Electrical"/>
+              <option value="Plumbing"/>
+              <option value="HVAC"/>
+              <option value="Demolition"/>
+              <option value="Deck/Patio"/>
+              <option value="Window/Door Replacement"/>
+              <option value="Concrete Work"/>
+            </datalist>
+          </div>
+          <div class="form-group full">
+            <label>Assign Jobs</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="p-job-input" list="p-job-list" placeholder="Type a job name to assign…" autocomplete="off" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();addJobToProject();}" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addJobToProject()">Add</button>
+            </div>
+            <datalist id="p-job-list"></datalist>
+            <div class="sub-assign-tags" id="p-job-tags"></div>
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <textarea id="p-desc" placeholder="Describe the overall project scope and goals..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeProjectModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="project-submit-btn">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Sub Modal ───────────────────────────────────────────────── -->
+  <div class="modal-bg" id="sub-modal">
+    <div class="modal">
+      <h2 id="sub-form-title">Add Subcontractor</h2>
+      <div class="sub">Add a sub so you can assign them to jobs and create invoices.</div>
+      <form id="sub-form" onsubmit="saveSub(event)">
+        <input type="hidden" id="s-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Name *</label>
+            <input type="text" id="s-name" placeholder="e.g. Mike Johnson" required />
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <input type="text" id="s-company" placeholder="e.g. Johnson Electric LLC" />
+          </div>
+          <div class="form-group">
+            <label>Trade *</label>
+            <input type="text" id="s-trade" list="trade-list" placeholder="e.g. Electrician" required />
+            <datalist id="trade-list">
+              <option value="Electrician"/><option value="Plumber"/><option value="HVAC"/>
+              <option value="Framing"/><option value="Drywall"/><option value="Painting"/>
+              <option value="Roofing"/><option value="Flooring"/><option value="Concrete"/>
+              <option value="Landscaping"/><option value="Demolition"/><option value="General Labor"/>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="s-phone" placeholder="(555) 555-0100" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="s-email" placeholder="mike@example.com" />
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <input type="text" id="s-notes" placeholder="e.g. Licensed, insured, reliable" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeSubModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="sub-submit-btn">Save Sub</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── INVOICES TAB ────────────────────────────────────────────── -->
+  <div class="tab-panel" id="panel-invoices">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="margin:0;padding:0;border:none;">Invoice Tracker</h2>
+        <button class="btn btn-primary btn-sm" onclick="openInvoiceModal()">+ New Invoice</button>
+      </div>
+      <div class="filter-bar">
+        <select id="inv-type-filter" onchange="renderInvoices()">
+          <option value="all">All Invoices</option>
+          <option value="client">Client Invoices</option>
+          <option value="sub">Sub Invoices</option>
+        </select>
+        <select id="inv-status-filter" onchange="renderInvoices()">
+          <option value="all">All Statuses</option>
+          <option value="sent">Sent</option>
+          <option value="paid">Paid</option>
+          <option value="collected">Collected</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="inv-summary" id="inv-summary"></div>
+
+      <div id="invoice-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Invoice Modal ───────────────────────────────────────────── -->
+  <div class="modal-bg" id="invoice-modal">
+    <div class="modal" style="max-width:620px;">
+      <h2 id="inv-form-title">New Invoice</h2>
+      <form id="inv-form" onsubmit="saveInvoice(event)">
+        <input type="hidden" id="inv-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Invoice Type *</label>
+            <select id="inv-type" onchange="invTypeChanged()" required>
+              <option value="client">Bill a Client</option>
+              <option value="sub">Pay a Sub</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="inv-recip-label">Client *</label>
+            <select id="inv-recipient" required>
+              <option value="">— Select —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Linked Job (optional)</label>
+            <select id="inv-job">
+              <option value="">— None —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="inv-status">
+              <option value="draft">Draft</option>
+              <option value="sent">Sent</option>
+              <option value="paid">Paid</option>
+              <option value="collected">Collected</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Invoice Date</label>
+            <input type="date" id="inv-date" />
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="inv-due" />
+          </div>
+        </div>
+
+        <!-- Line items -->
+        <div style="margin-top:16px;">
+          <label>Line Items</label>
+          <div class="line-items-table">
+            <div class="li-header">
+              <span class="li-desc">Description</span>
+              <span class="li-qty">Qty</span>
+              <span class="li-price">Price</span>
+              <span class="li-amt">Amount</span>
+              <span class="li-del"></span>
+            </div>
+            <div id="line-items"></div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addLineItem()" style="margin-top:8px;">+ Add Line</button>
+        </div>
+
+        <!-- Totals -->
+        <div class="inv-totals" style="margin-top:14px;">
+          <div class="inv-total-row"><span>Subtotal</span><span id="inv-subtotal">$0.00</span></div>
+          <div class="inv-total-row"><span>Tax % (FL 6%)</span><input type="number" id="inv-tax" value="6" min="0" step="0.5" style="width:60px;text-align:right;" oninput="calcInvTotal()" /></div>
+          <div class="inv-total-row total"><span>Total</span><span id="inv-total">$0.00</span></div>
+        </div>
+
+        <div class="form-group full" style="margin-top:12px;">
+          <label>Notes</label>
+          <input type="text" id="inv-notes" placeholder="e.g. Payment due on completion" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeInvoiceModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="inv-submit-btn">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── QUOTES TAB ──────────────────────────────────────────────── -->
+  <div class="tab-panel" id="panel-quotes">
+
+    <!-- Add a quote -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="margin:0;padding:0;border:none;">Quotes</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="readAllUnreadQuotes()">Read All</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('file-import').click()">Upload Quote</button>
+          <button class="btn btn-primary btn-sm" onclick="openQuoteModal()">+ Add Quote</button>
+        </div>
+        <input type="file" id="file-import" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.heic" style="display:none;" onchange="handleFileImport(event)" multiple />
+      </div>
+
+      <!-- Auto comparison (quotes with amounts) -->
+      <div id="quote-compare"></div>
+    </div>
+
+    <!-- Manual compare picker -->
+    <div class="card">
+      <h2>Compare Quotes</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label>Quote A</label>
+          <select id="compare-a" onchange="renderManualCompare()">
+            <option value="">-- Select --</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label>Quote B</label>
+          <select id="compare-b" onchange="renderManualCompare()">
+            <option value="">-- Select --</option>
+          </select>
+        </div>
+      </div>
+      <div id="manual-compare"></div>
+      <div id="ai-recommendation" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Quote history -->
+    <div class="card">
+      <h2>All Quotes</h2>
+      <div class="filter-bar">
+        <input type="text" id="quote-search" placeholder="Search quotes..." oninput="renderQuotes()" />
+        <select id="quote-job-select" onchange="renderQuotes()">
+          <option value="">All Jobs</option>
+        </select>
+      </div>
+      <div id="quote-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Quote Modal ─────────────────────────────────────────────── -->
+  <div class="modal-bg" id="quote-modal">
+    <div class="modal" style="max-width:500px;">
+      <h2 id="quote-form-title">New Quote</h2>
+      <div class="sub">Add a quote from a sub for a specific job.</div>
+      <form id="quote-form" onsubmit="saveQuote(event)">
+        <input type="hidden" id="q-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Job *</label>
+            <select id="q-job" required>
+              <option value="">— Select Job —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sub / Vendor *</label>
+            <select id="q-sub" required>
+              <option value="">— Select Sub —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Trade</label>
+            <input type="text" id="q-trade" list="trade-list" placeholder="e.g. Electrician" />
+          </div>
+          <div class="form-group">
+            <label>Quote Amount ($) *</label>
+            <input type="number" id="q-amount" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+          <div class="form-group full">
+            <label>Scope / Description</label>
+            <textarea id="q-scope" placeholder="What does this quote cover?"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Valid Until</label>
+            <input type="date" id="q-valid" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="q-status">
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <input type="text" id="q-notes" placeholder="e.g. Includes materials, 2-week lead time" />
+          </div>
+          <div class="form-group full">
+            <label>Attach File (PDF, image, or document)</label>
+            <input type="file" id="q-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" />
+            <div id="q-file-info" style="font-size:0.8rem;color:var(--muted);margin-top:4px;"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeQuoteModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="quote-submit-btn">Save Quote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── CSV Import Modal ─────────────────────────────────────────── -->
+  <div class="modal-bg" id="csv-modal">
+    <div class="modal" style="max-width:700px;">
+      <h2>Import Quotes from CSV</h2>
+      <div class="sub">Review the parsed rows below, assign them to a job, then import.</div>
+
+      <div class="form-group" style="margin-bottom:12px;max-width:350px;">
+        <label>Assign to Job *</label>
+        <select id="csv-job-select">
+          <option value="">— Select Job —</option>
+        </select>
+      </div>
+
+      <div id="csv-preview" style="max-height:400px;overflow:auto;"></div>
+
+      <div class="form-actions" style="margin-top:14px;">
+        <button class="btn btn-ghost" onclick="closeCSVModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="importCSVQuotes()">Import Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Complete Job Modal ────────────────────────────────────────── -->
+  <div class="modal-bg" id="complete-modal">
+    <div class="modal" style="max-width:440px;">
+      <h2>Complete Job</h2>
+      <div class="sub">Review the final cost before generating the invoice.</div>
+      <input type="hidden" id="cm-job-id" />
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:1rem;" id="cm-job-name"></div>
+        <div style="font-size:0.88rem;color:var(--muted);" id="cm-job-client"></div>
+      </div>
+
+      <div class="form-grid" style="max-width:100%;">
+        <div class="form-group">
+          <label>Estimated Cost</label>
+          <div style="font-size:1.05rem;font-weight:700;color:var(--muted);padding:10px 0;" id="cm-estimate">—</div>
+        </div>
+        <div class="form-group">
+          <label>Final Cost ($) *</label>
+          <input type="number" id="cm-final-cost" placeholder="0.00" step="0.01" min="0" style="font-size:1.1rem;font-weight:700;" />
+        </div>
+        <div class="form-group">
+          <label>Scheduled Duration</label>
+          <div style="font-size:1.05rem;font-weight:700;color:var(--muted);padding:10px 0;" id="cm-scheduled-dur">—</div>
+        </div>
+        <div class="form-group">
+          <label>Actual Hours Worked</label>
+          <select id="cm-actual-hours" style="font-size:1rem;font-weight:700;">
+            <option value="30">30 min</option>
+            <option value="60">1 hr</option>
+            <option value="90">1.5 hrs</option>
+            <option value="120">2 hrs</option>
+            <option value="150">2.5 hrs</option>
+            <option value="180">3 hrs</option>
+            <option value="210">3.5 hrs</option>
+            <option value="240">4 hrs</option>
+            <option value="300">5 hrs</option>
+            <option value="360">6 hrs</option>
+            <option value="420">7 hrs</option>
+            <option value="480">8 hrs</option>
+            <option value="540">9 hrs</option>
+            <option value="600">10 hrs</option>
+            <option value="720">12 hrs</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions" style="margin-top:18px;">
+        <button class="btn btn-ghost" onclick="closeCompleteModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmComplete()">Complete &amp; Generate Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Reschedule Modal ──────────────────────────────────────────── -->
+  <div class="modal-bg" id="reschedule-modal">
+    <div class="modal" style="max-width:420px;">
+      <h2>Reschedule Job</h2>
+      <div class="sub">Pick a new date and time for this job.</div>
+      <input type="hidden" id="rs-job-id" />
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:1rem;" id="rs-job-name"></div>
+        <div style="font-size:0.88rem;color:var(--muted);" id="rs-job-client"></div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;" id="rs-old-date"></div>
+      </div>
+
+      <div class="form-grid" style="max-width:100%;">
+        <div class="form-group">
+          <label>New Date *</label>
+          <input type="date" id="rs-date" required />
+        </div>
+        <div class="form-group">
+          <label>New Time *</label>
+          <select id="rs-time" required>
+            <option value="" disabled selected>Pick a time</option>
+            <option value="05:00">5:00 AM</option>
+            <option value="05:30">5:30 AM</option>
+            <option value="06:00">6:00 AM</option>
+            <option value="06:30">6:30 AM</option>
+            <option value="07:00">7:00 AM</option>
+            <option value="07:30">7:30 AM</option>
+            <option value="08:00">8:00 AM</option>
+            <option value="08:30">8:30 AM</option>
+            <option value="09:00">9:00 AM</option>
+            <option value="09:30">9:30 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="10:30">10:30 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="12:30">12:30 PM</option>
+            <option value="13:00">1:00 PM</option>
+            <option value="13:30">1:30 PM</option>
+            <option value="14:00">2:00 PM</option>
+            <option value="14:30">2:30 PM</option>
+            <option value="15:00">3:00 PM</option>
+            <option value="15:30">3:30 PM</option>
+            <option value="16:00">4:00 PM</option>
+            <option value="16:30">4:30 PM</option>
+            <option value="17:00">5:00 PM</option>
+            <option value="17:30">5:30 PM</option>
+            <option value="18:00">6:00 PM</option>
+            <option value="18:30">6:30 PM</option>
+            <option value="19:00">7:00 PM</option>
+            <option value="19:30">7:30 PM</option>
+            <option value="20:00">8:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions" style="margin-top:18px;">
+        <button class="btn btn-ghost" onclick="closeRescheduleModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmReschedule()">Reschedule Job</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Sub Invoice Preview Modal ───────────────────────────────── -->
+  <div class="modal-bg" id="sub-invoice-preview-modal">
+    <div class="modal" style="max-width:680px;padding:0;overflow:hidden;border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--border);">
+        <span style="font-weight:700;font-size:1rem;">Sub Invoice Preview</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-sm btn-sub-invoice" id="sub-inv-download-btn">Download All Sub PDFs</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeSubInvoicePreview()">Close</button>
+        </div>
+      </div>
+      <div style="padding:20px 28px;overflow-y:auto;max-height:80vh;background:#f4f4f4;">
+        <p style="font-size:0.82rem;color:#555;margin-bottom:16px;">One PDF will be generated per subcontractor assigned to this job. Preview below shows each sub's invoice.</p>
+        <div id="sub-inv-preview-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Invoice Preview Modal ────────────────────────────────────── -->
+  <div class="modal-bg" id="invoice-preview-modal">
+    <div class="modal" style="max-width:680px;padding:0;overflow:hidden;border-radius:10px;">
+      <!-- Toolbar -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--border);">
+        <span style="font-weight:700;font-size:1rem;">Invoice Preview</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary btn-sm" id="inv-download-btn">Download PDF</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeInvoicePreview()">Close</button>
+        </div>
+      </div>
+      <!-- Invoice paper preview -->
+      <div style="padding:28px;overflow-y:auto;max-height:80vh;background:#f4f4f4;">
+        <div id="invoice-paper" style="background:#fff;width:100%;max-width:600px;margin:0 auto;padding:0;box-shadow:0 4px 24px rgba(0,0,0,0.15);font-family:'Inter',Arial,sans-serif;color:#111;border-radius:4px;overflow:hidden;">
+
+          <!-- Top bar -->
+          <div style="background:#1b3d2b;height:16px;width:100%;"></div>
+
+          <!-- Header: INVOICE + Logo -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:28px 36px 16px;">
+            <div style="font-size:3rem;font-weight:900;color:#1b3d2b;letter-spacing:-1px;line-height:1;">INVOICE</div>
+            <div id="inv-preview-logo">
+              <svg viewBox="0 0 160 60" xmlns="http://www.w3.org/2000/svg" style="height:60px;">
+                <polygon points="10,50 22,18 30,32 40,8 50,32 58,18 70,50" fill="none" stroke="#1b3d2b" stroke-width="2" stroke-linejoin="round"/>
+                <text x="78" y="32" font-family="'Playfair Display',Georgia,serif" font-size="20" font-weight="700" fill="#1b3d2b">Ironridge</text>
+                <text x="78" y="48" font-family="'Inter',sans-serif" font-size="9" font-weight="600" fill="#666" letter-spacing="3">BUILDERS</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Issue Date + Invoice # -->
+          <div style="display:flex;justify-content:space-between;padding:0 36px 6px;">
+            <div><strong id="inv-preview-date"></strong></div>
+            <div><strong id="inv-preview-number"></strong></div>
+          </div>
+
+          <!-- Invoice to -->
+          <div style="padding:10px 36px 0;">
+            <div style="font-weight:700;margin-bottom:6px;">Invoice to:</div>
+            <div id="inv-preview-client-name" style="margin-bottom:2px;"></div>
+            <div id="inv-preview-client-address" style="margin-bottom:2px;color:#333;"></div>
+            <div id="inv-preview-client-phone" style="color:#333;"></div>
+          </div>
+
+          <!-- Description / Price table -->
+          <div style="margin:20px 36px 0;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.95rem;letter-spacing:0.05em;padding-bottom:6px;border-bottom:2px solid #111;">
+              <span>DESCRIPTION</span><span>PRICE</span>
+            </div>
+            <div id="inv-preview-items" style="padding:16px 0;min-height:80px;"></div>
+            <div style="border-top:1.5px solid #111;padding-top:12px;display:flex;justify-content:flex-end;gap:32px;">
+              <span style="font-weight:800;font-size:1rem;letter-spacing:0.05em;">TOTAL</span>
+              <span id="inv-preview-total" style="font-weight:800;font-size:1rem;"></span>
+            </div>
+          </div>
+
+          <!-- Payment info -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:28px 36px 20px;">
+            <div style="font-size:0.88rem;line-height:1.7;color:#222;">
+              <div>Pay to: Ironridge Builders</div>
+              <div>Account Name: Ironridge Builders LLC</div>
+              <div>Routing Number: 000000000</div>
+              <div>Account Number: 000000000</div>
+            </div>
+            <div style="font-weight:700;font-size:0.92rem;text-align:right;">Thank you for your<br>business!</div>
+          </div>
+
+          <!-- Bottom bar -->
+          <div style="background:#1b3d2b;height:16px;width:100%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TASKS TAB ──────────────────────────────────────────────── -->
+  <div class="tab-panel" id="panel-tasks">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;padding:0;border:none;">Tasks</h2>
+        <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ New Task</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="task-search" placeholder="Search tasks..." oninput="renderTasks()" />
+        <select id="task-filter" onchange="renderTasks()">
+          <option value="active">Active</option>
+          <option value="all">All</option>
+          <option value="todo">To Do</option>
+          <option value="done">Done</option>
+        </select>
+        <select id="task-category" onchange="renderTasks()">
+          <option value="all">All Categories</option>
+          <option value="personal">Personal</option>
+          <option value="job">Job Related</option>
+          <option value="reminder">Reminder</option>
+          <option value="recurring">Recurring</option>
+        </select>
+      </div>
+      <div id="task-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Task Modal ──────────────────────────────────────────────── -->
+  <div class="modal-bg" id="task-modal">
+    <div class="modal" style="max-width:480px;">
+      <h2 id="task-form-title">New Task</h2>
+      <form id="task-form" onsubmit="saveTask(event)">
+        <input type="hidden" id="t-edit-id" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Task *</label>
+            <input type="text" id="t-title" placeholder="e.g. Order drywall for project" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="t-category">
+              <option value="personal">Personal To-Do</option>
+              <option value="job">Job Related</option>
+              <option value="reminder">Reminder</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="t-priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Linked Job</label>
+            <select id="t-job"><option value="">-- None --</option></select>
+          </div>
+          <div class="form-group">
+            <label>Assigned To</label>
+            <select id="t-assigned"><option value="">-- Me --</option></select>
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="t-date" />
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <select id="t-time">
+              <option value="">No time</option>
+              <option value="06:00">6:00 AM</option><option value="06:30">6:30 AM</option>
+              <option value="07:00">7:00 AM</option><option value="07:30">7:30 AM</option>
+              <option value="08:00">8:00 AM</option><option value="08:30">8:30 AM</option>
+              <option value="09:00">9:00 AM</option><option value="09:30">9:30 AM</option>
+              <option value="10:00">10:00 AM</option><option value="10:30">10:30 AM</option>
+              <option value="11:00">11:00 AM</option><option value="11:30">11:30 AM</option>
+              <option value="12:00">12:00 PM</option><option value="12:30">12:30 PM</option>
+              <option value="13:00">1:00 PM</option><option value="13:30">1:30 PM</option>
+              <option value="14:00">2:00 PM</option><option value="14:30">2:30 PM</option>
+              <option value="15:00">3:00 PM</option><option value="15:30">3:30 PM</option>
+              <option value="16:00">4:00 PM</option><option value="16:30">4:30 PM</option>
+              <option value="17:00">5:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <input type="text" id="t-notes" placeholder="Additional details..." />
+          </div>
+          <div class="form-group">
+            <label>Recurring</label>
+            <select id="t-recurring" onchange="document.getElementById('t-freq-wrap').style.display = this.value === 'yes' ? '' : 'none'">
+              <option value="no">One-time</option>
+              <option value="yes">Recurring</option>
+            </select>
+          </div>
+          <div class="form-group" id="t-freq-wrap" style="display:none;">
+            <label>Repeat Every</label>
+            <select id="t-freq">
+              <option value="daily">Day</option><option value="weekly">Week</option>
+              <option value="biweekly">2 Weeks</option><option value="monthly">Month</option>
+              <option value="quarterly">Quarter</option><option value="yearly">Year</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeTaskModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="task-submit-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+
+  <div class="tab-panel" id="panel-dashboard">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;">
+      <h2 style="margin:0;padding:0;border:none;">Dashboard</h2>
+      <button class="btn btn-ghost btn-sm" onclick="openDashboard()">Refresh</button>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-statements">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;padding:0;border:none;">Statements</h2>
+      <button class="btn btn-ghost btn-sm" onclick="openStatements()">Refresh</button>
+    </div>
+    <div class="co-stats" id="stmt-summary"></div>
+    <div id="stmt-list"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-changeorders">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;padding:0;border:none;">Change Orders</h2>
+    </div>
+    <div class="co-stats" id="co-summary"></div>
+    <div class="filter-bar" style="margin-bottom:12px;">
+      <select id="co-project-filter" onchange="renderChangeOrders()">
+        <option value="all">All projects</option>
+      </select>
+      <select id="co-status-filter" onchange="renderChangeOrders()">
+        <option value="all">All statuses</option>
+        <option value="pending">Awaiting approval</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div id="co-list"></div>
+  </div>
+
+  <!-- ── ADD / EDIT JOB TAB ──────────────────────────────────────── -->
+  <!-- ── Expenses (job costing) ─────────────────────────────────── -->
+  <div class="tab-panel active" id="panel-assistant">
+    <div class="asst-wrap">
+      <div>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" onclick="newAsstThread()">+ New conversation</button>
+        <div class="asst-threads" id="asst-threads"></div>
+      </div>
+
+      <div class="card asst-panel">
+        <div class="asst-readonly">
+          Ask P.E.A.K. anything about your jobs. When it drafts a change order, statement
+          or project, nothing is saved until you press <strong>Create it</strong>.
+        </div>
+        <div class="asst-log" id="asst-log"></div>
+        <div class="asst-ask">
+          <textarea id="asst-input" rows="1" placeholder="Ask about a job, draft a change order, check what's been spent&hellip;"
+                    onkeydown="asstKey(event)" oninput="asstGrow(this)"></textarea>
+          <button class="btn btn-primary" id="asst-send" onclick="sendAsst()">Ask</button>
+        </div>
+        <div class="asst-hint">Enter to send &middot; Shift+Enter for a new line</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-expenses">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;">
+      <h2 style="margin:0;padding:0;border:none;">Expenses</h2>
+      <span id="cost-pile" class="cost-badge"></span>
+      <button class="btn btn-sm btn-danger-ghost" onclick="clearExpenses()">Clear all data</button>
+    </div>
+
+    <div class="cost-seg">
+      <button id="cost-seg-review" class="active" onclick="showCostView('review')">Review</button>
+      <button id="cost-seg-rules"  onclick="showCostView('rules')">Rules</button>
+      <button id="cost-seg-import" onclick="showCostView('import')">Import</button>
+      <button id="cost-seg-pnl"    onclick="showCostView('pnl')">Profit &amp; Loss</button>
+    </div>
+
+    <!-- Review -->
+    <div id="cost-view-review">
+      <div class="card">
+        <div class="filter-bar">
+          <select id="cost-f-status" onchange="renderExpenses()">
+            <option value="uncategorized">Uncategorized only</option>
+            <option value="all">Everything</option>
+            <option value="categorized">Categorized</option>
+            <option value="rule">Set by rule</option>
+            <option value="manual">Set by hand</option>
+          </select>
+          <select id="cost-f-category" onchange="renderExpenses()"><option value="">Any category</option></select>
+          <select id="cost-f-project"  onchange="renderExpenses()"><option value="">Any project</option></select>
+          <input type="date" id="cost-f-from" onchange="renderExpenses()" title="From">
+          <input type="date" id="cost-f-to"   onchange="renderExpenses()" title="To">
+          <input type="text" id="cost-f-q" placeholder="Search description..." oninput="costSearchDebounced()">
+          <select id="cost-f-per" onchange="renderExpenses()">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="resetCostFilters()">Reset</button>
+        </div>
+
+        <div id="cost-bulk" class="cost-bulk" hidden>
+          <span><strong id="cost-bulk-count">0</strong> selected</span>
+          <select id="cost-bulk-category"><option value="">Set category...</option></select>
+          <select id="cost-bulk-project"><option value="">Set project...</option></select>
+          <button class="btn btn-primary btn-sm" onclick="applyCostBulk()">Apply to selected</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearCostSelection()">Clear</button>
+        </div>
+
+        <div class="cost-summary" id="cost-summary"></div>
+        <div class="cost-scroll"><div id="cost-list"></div></div>
+        <div class="cost-keys">
+          <kbd>j</kbd><kbd>k</kbd> move &nbsp; <kbd>x</kbd> select &nbsp;
+          <kbd>c</kbd> category &nbsp; <kbd>p</kbd> project &nbsp;
+          <kbd>r</kbd> create rule &nbsp; <kbd>/</kbd> search &nbsp; <kbd>Esc</kbd> clear
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules -->
+    <div id="cost-view-rules" style="display:none;">
+      <div class="card">
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">
+          Lower priority number wins. The first rule that matches decides the category.
+          Deleting a rule keeps the categories it already assigned.
+        </p>
+        <div class="cost-scroll"><div id="cost-rules-list"></div></div>
+      </div>
+    </div>
+
+    <!-- Import -->
+    <div id="cost-view-import" style="display:none;">
+      <div class="card">
+        <h3 style="margin-top:0;">Import a bank statement</h3>
+        <p style="color:var(--muted);font-size:13px;">
+          A CSV export from the bank. Rows already imported are skipped, so overlapping
+          statements are safe. Tick dry run the first time to see what it reads.
+        </p>
+        <div class="filter-bar">
+          <input type="file" id="cost-file" accept=".csv,text/csv">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+            <input type="checkbox" id="cost-dry"> Dry run (don't save)
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="runCostImport()">Import</button>
+        </div>
+        <div id="cost-import-result"></div>
+      </div>
+    </div>
+
+    <!-- Profit & Loss -->
+    <div id="cost-view-pnl" style="display:none;">
+      <div class="card">
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+          Billed is what you invoiced. Received is what actually landed in the bank.
+          They are kept apart on purpose &mdash; the gap is what you are still owed.
+        </p>
+        <div id="cost-pnl-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-add">
+    <div class="card">
+      <h2 id="form-title">Add New Job</h2>
+      <form id="job-form" onsubmit="saveJob(event)">
+        <input type="hidden" id="edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Job Name *</label>
+            <input type="text" id="f-name" list="job-name-presets" placeholder="e.g. Kitchen Remodel" required autocomplete="off" oninput="onJobNameInput()" />
+            <datalist id="job-name-presets">
+              <option value="Kitchen Remodel"/>
+              <option value="Bathroom Remodel"/>
+              <option value="Full Renovation"/>
+              <option value="Addition"/>
+              <option value="Roofing"/>
+              <option value="Flooring"/>
+              <option value="Painting"/>
+              <option value="New Construction"/>
+              <option value="Commercial"/>
+              <option value="Landscaping"/>
+              <option value="Drywall"/>
+              <option value="Electrical"/>
+              <option value="Plumbing"/>
+              <option value="HVAC"/>
+              <option value="Demolition"/>
+              <option value="Deck/Patio"/>
+              <option value="Window/Door Replacement"/>
+              <option value="Concrete Work"/>
+            </datalist>
+          </div>
+          <div class="form-group" style="position:relative;">
+            <label>Client *</label>
+            <input type="text" id="f-client" placeholder="Type or pick a client..." required autocomplete="off"
+              oninput="filterClientDropdown()" onfocus="showClientDropdown()" />
+            <div class="client-dropdown" id="client-dropdown"></div>
+          </div>
+          <div class="form-group full">
+            <label>Client Address</label>
+            <input type="text" id="f-address" placeholder="e.g. 123 Main St, Miami, FL" />
+          </div>
+          <div class="form-group">
+            <label>Project <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+            <select id="f-project">
+              <option value="">— No Project —</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Job Description / Scope</label>
+            <textarea id="f-desc" placeholder="Describe the work to be done..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="f-date" required />
+          </div>
+          <div class="form-group">
+            <label>Start Time *</label>
+            <select id="f-time" required>
+              <option value="" disabled selected>Pick a time</option>
+              <option value="05:00">5:00 AM</option>
+              <option value="05:30">5:30 AM</option>
+              <option value="06:00">6:00 AM</option>
+              <option value="06:30">6:30 AM</option>
+              <option value="07:00">7:00 AM</option>
+              <option value="07:30">7:30 AM</option>
+              <option value="08:00">8:00 AM</option>
+              <option value="08:30">8:30 AM</option>
+              <option value="09:00">9:00 AM</option>
+              <option value="09:30">9:30 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="10:30">10:30 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="11:30">11:30 AM</option>
+              <option value="12:00">12:00 PM</option>
+              <option value="12:30">12:30 PM</option>
+              <option value="13:00">1:00 PM</option>
+              <option value="13:30">1:30 PM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="14:30">2:30 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="15:30">3:30 PM</option>
+              <option value="16:00">4:00 PM</option>
+              <option value="16:30">4:30 PM</option>
+              <option value="17:00">5:00 PM</option>
+              <option value="17:30">5:30 PM</option>
+              <option value="18:00">6:00 PM</option>
+              <option value="18:30">6:30 PM</option>
+              <option value="19:00">7:00 PM</option>
+              <option value="19:30">7:30 PM</option>
+              <option value="20:00">8:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Duration</label>
+            <select id="f-duration">
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="90">1.5 hours</option>
+              <option value="120" selected>2 hours</option>
+              <option value="180">3 hours</option>
+              <option value="240">4 hours</option>
+              <option value="300">5 hours</option>
+              <option value="360">6 hours</option>
+              <option value="480">8 hours (full day)</option>
+              <option value="600">10 hours</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input type="text" id="f-notes" placeholder="e.g. Bring tile saw, call client first" />
+          </div>
+          <div class="form-group">
+            <label>Estimated Cost ($)</label>
+            <input type="number" id="f-estimate" placeholder="0.00" step="0.01" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Final Cost ($)</label>
+            <input type="number" id="f-final-cost" placeholder="Fill in after completion" step="0.01" min="0" />
+          </div>
+          <div class="form-group full">
+            <label>Assign Subs</label>
+            <div class="sub-assign-wrap" id="f-subs-wrap">
+              <div class="sub-assign-trigger" id="f-subs-trigger" onclick="toggleSubDropdown()">
+                <span id="f-subs-label" style="color:var(--muted);">Select subcontractors…</span>
+                <span class="sat-arrow">&#9662;</span>
+              </div>
+              <div class="sub-assign-dropdown" id="f-subs-list"></div>
+            </div>
+            <div class="sub-assign-tags" id="f-subs-tags"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS TAB ────────────────────────────────────────────── -->
+  <div class="tab-panel" id="panel-settings">
+
+    <!-- Account Overview -->
+    <div class="card">
+      <h2>Account</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:1.05rem;font-weight:700;" id="settings-username"></div>
+          <div style="font-size:0.82rem;color:var(--muted);" id="settings-role"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" id="reset-demo-btn" onclick="resetDemoData()">Reset Demo Data</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company: what the assistant knows without being told -->
+    <div class="card">
+      <h2>Company</h2>
+      <p style="margin:-4px 0 14px;font-size:0.84rem;color:var(--muted);">
+        These details appear on every change order and statement, and the
+        assistant uses them when it writes.
+      </p>
+      <div class="form-grid">
+        <div class="form-group full"><label>Company Name</label><input type="text" id="co-name" /></div>
+        <div class="form-group full"><label>Address</label><input type="text" id="co-address" placeholder="1450 Coral Mangrove Way, Miami, FL 33101" /></div>
+        <div class="form-group"><label>Phone</label><input type="text" id="co-phone" /></div>
+        <div class="form-group"><label>Email</label><input type="text" id="co-email" /></div>
+        <div class="form-group"><label>License No.</label><input type="text" id="co-license" /></div>
+        <div class="form-group"><label>Document Footer</label><input type="text" id="co-footer" /></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveCompany()" style="margin-top:10px;">Save</button>
+
+      <div class="settings-section" style="margin-top:20px;">
+        <h3>Payment Details</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">
+          Printed at the foot of every invoice, the way your template does it.
+          Leave a field blank and it simply won&rsquo;t appear.
+        </p>
+        <div class="form-grid">
+          <div class="form-group"><label>Pay To</label><input type="text" id="co-payto" placeholder="Ironridge Builders" /></div>
+          <div class="form-group"><label>Account Name</label><input type="text" id="co-acctname" placeholder="Ironridge Builders LLC" /></div>
+          <div class="form-group"><label>Routing Number</label><input type="text" id="co-routing" /></div>
+          <div class="form-group"><label>Account Number</label><input type="text" id="co-acctno" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveCompany()" style="margin-top:10px;">Save</button>
+      </div>
+
+      <div class="settings-section" style="margin-top:20px;">
+        <h3>Fixed Wording</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">
+          Taken from your signed documents and reproduced exactly. The assistant
+          fills documents around this text and never rewrites it.
+        </p>
+        <div id="co-wording"></div>
+      </div>
+
+      <div class="settings-section" style="margin-top:20px;">
+        <h3>Assistant</h3>
+        <div id="co-ai-state" style="margin-bottom:10px;"></div>
+        <button class="btn btn-ghost btn-sm" onclick="showCompanyPrompt()">Show what it&rsquo;s told</button>
+        <pre id="co-prompt" style="display:none;"></pre>
+      </div>
+    </div>
+
+    <!-- Templates -->
+    <div class="card">
+      <h2>Templates</h2>
+      <p style="margin:-4px 0 14px;font-size:0.84rem;color:var(--muted);">
+        Upload a real invoice, change order or estimate. The assistant reads its
+        layout and follows it. <strong>PDF, image or text only</strong> &mdash; if
+        you have a Word file, open it and save as PDF first.
+      </p>
+
+      <div id="tpl-list"></div>
+
+      <div class="settings-section" style="margin-top:16px;">
+        <h3>Add a Template</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Type</label>
+            <select id="tpl-kind">
+              <option value="invoice">Invoice / statement</option>
+              <option value="change_order">Change order</option>
+              <option value="estimate">Estimate / quote</option>
+              <option value="contract">Contract</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Label (optional)</label><input type="text" id="tpl-label" placeholder="Standard change order" /></div>
+          <div class="form-group full"><label>File</label><input type="file" id="tpl-file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.md" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="uploadTemplate()" style="margin-top:10px;">Upload</button>
+        <span id="tpl-status" style="margin-left:10px;font-size:0.82rem;color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <!-- Calendar sync (disabled in demo) -->
+    <div class="card">
+      <h2>Calendar Sync</h2>
+      <div style="padding:16px;background:var(--bg);border-radius:var(--radius);color:var(--muted);font-size:0.85rem;">
+        Calendar sync (disabled in demo)
+      </div>
+    </div>
+
+    <!-- Change Password (disabled in demo) -->
+    <div class="card">
+      <h2>Change Password</h2>
+      <div style="padding:16px;background:var(--bg);border-radius:var(--radius);color:var(--muted);font-size:0.85rem;">
+        Password management is disabled in this demo.
+      </div>
+    </div>
+
+    <!-- User Management (admin only) -->
+    <div id="user-mgmt-section" style="display:none;">
+      <div class="card">
+        <h2>User Management</h2>
+        <div id="user-list" style="margin-bottom:14px;"></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;padding:8px 10px;background:var(--bg);border-radius:4px;">
+          <strong>Roles:</strong> Admin = full access + user management. Manager = full access, no user management. User = can create/edit jobs, clients, subs. View Only = read-only, no changes.
+        </div>
+        <div class="form-grid" style="max-width:500px;">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="new-user-name" placeholder="First.Last" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="new-user-pass" placeholder="min 6 characters" />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="new-user-role">
+              <option value="user">User</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+              <option value="viewer">View Only</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addUser()" style="margin-top:10px;">Add User</button>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- .main-content -->
+
+  <!-- ── CALENDAR SIDEBAR (always visible) ───────────────────────── -->
+  <div class="main-calendar">
+    <div class="card">
+      <div class="cal-toggle cal-toggle--full">
+        <button class="cal-toggle-btn active" id="calv-week"  onclick="setCalView('week')">Week</button>
+        <button class="cal-toggle-btn"        id="calv-month" onclick="setCalView('month')">Month</button>
+        <button class="cal-toggle-btn"        id="calv-year"  onclick="setCalView('year')">Year</button>
+      </div>
+      <div class="week-nav">
+        <button class="btn btn-ghost btn-sm" onclick="calNav(-1)">&#8592;</button>
+        <span id="cal-label" style="font-weight:700;font-size:0.9rem;"></span>
+        <button class="btn btn-ghost btn-sm" onclick="calNav(1)">&#8594;</button>
+      </div>
+      <div id="cal-week-view">
+        <div class="week-grid" id="week-grid"></div>
+      </div>
+      <div id="cal-month-view" style="display:none;">
+        <div id="month-revenue" style="margin-bottom:8px;"></div>
+        <div class="month-grid-header" id="month-grid-header"></div>
+        <div class="month-grid" id="month-grid"></div>
+      </div>
+      <div id="cal-year-view" style="display:none;">
+        <div class="year-grid" id="year-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- .main-layout -->
+
+</div><!-- .main -->
+
+<!-- Demo badge -->
+<div style="position:fixed;bottom:12px;left:16px;display:flex;align-items:center;gap:6px;z-index:9000;">
+  <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#fff;background:rgba(13,59,46,0.75);padding:4px 10px;border-radius:20px;backdrop-filter:blur(4px);">Demo &mdash; fictional data</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- JS: demo backend FIRST, then all app scripts -->
+<script src="js/demo-backend.js"></script>
+<script src="js/api.js"></script>
+<script src="js/state.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/clients.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/reschedule.js"></script>
+<script src="js/overview.js"></script>
+<script src="js/invoices.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/subs.js"></script>
+<script src="js/invoice-tracker.js"></script>
+<script src="js/quotes.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/costing.js"></script>
+<script src="js/assistant.js"></script>
+<script src="js/changeorders.js"></script>
+<script src="js/company.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/statements.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/init.js"></script>
+
+
+<div class="modal-bg" id="cost-rule-modal">
+  <div class="modal">
+    <h2>Create rule</h2>
+    <p class="cost-keys" id="cost-rule-source" style="margin-top:0;"></p>
+
+    <label>Match text <span style="color:var(--muted);font-weight:400;">(trim to the vendor part)</span></label>
+    <input type="text" id="cost-rule-match" autocomplete="off">
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div style="flex:1 1 160px;">
+        <label>Match type</label>
+        <select id="cost-rule-type">
+          <option value="substring">substring &mdash; appears anywhere</option>
+          <option value="prefix">prefix &mdash; starts with</option>
+          <option value="exact">exact &mdash; equals</option>
+        </select>
+      </div>
+      <div style="flex:1 1 160px;">
+        <label>Priority <span style="color:var(--muted);font-weight:400;">(lower wins)</span></label>
+        <input type="number" id="cost-rule-priority" value="100" min="0" step="1">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div style="flex:1 1 160px;">
+        <label>Category</label>
+        <select id="cost-rule-category"></select>
+      </div>
+      <div style="flex:1 1 160px;">
+        <label>Project <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+        <select id="cost-rule-project"><option value="">&mdash; none &mdash;</option></select>
+      </div>
+    </div>
+
+    <div class="cost-preview">
+      <button class="btn btn-ghost btn-sm" onclick="checkCostRule()">Check what this would catch</button>
+      <div id="cost-rule-preview" style="margin-top:8px;color:var(--muted);"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCostRuleModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCostRule()">Create &amp; apply</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

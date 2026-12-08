@@ -1,0 +1,10 @@
+node_modules
+dist
+_original
+*.log
+.env*
+
+PROMPT.md
+BUILD-NOTES.md
+claude-run*.log
+
